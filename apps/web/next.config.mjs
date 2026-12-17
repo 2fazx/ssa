@@ -1,8 +1,9 @@
-import type { NextConfig } from "next";
-
+// Plain ESM config (not .ts): the production container installs only runtime
+// dependencies, so `next start` must not need TypeScript to load this file.
 const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
-const config: NextConfig = {
+/** @type {import("next").NextConfig} */
+const config = {
   reactStrictMode: true,
   poweredByHeader: false,
   // `next start` is the runtime in every environment (local and container);

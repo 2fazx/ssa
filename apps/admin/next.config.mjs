@@ -1,9 +1,10 @@
-import type { NextConfig } from "next";
-
-const config: NextConfig = {
+// Plain ESM config (not .ts): the production container installs only runtime
+// dependencies, so `next start` must not need TypeScript to load this file.
+/** @type {import("next").NextConfig} */
+const config = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // See apps/web/next.config.ts — containers run `next start`, which rejects a standalone build.
+  // See apps/web/next.config.mjs — containers run `next start`, which rejects a standalone build.
   basePath: "/admin",
   transpilePackages: ["@ssa/ui", "@ssa/shared"],
   async headers() {
