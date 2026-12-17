@@ -64,7 +64,10 @@ export function buildQuery(params: Record<string, QueryValue>): string {
 
 function defaultBaseUrl(): string {
   if (typeof window !== "undefined") return "/api";
-  return process.env.API_URL ? `${process.env.API_URL.replace(/\/$/, "")}/api` : "http://localhost:4000/api";
+  // Read API_URL without requiring @types/node so the shared package typechecks
+  // identically in browser-only and server builds.
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  return env?.API_URL ? `${env.API_URL.replace(/\/$/, "")}/api` : "http://localhost:4000/api";
 }
 
 export class SsaClient {
