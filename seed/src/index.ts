@@ -15,7 +15,8 @@ const prisma = new PrismaClient();
 const SEED_USERS = seedUserSpecs();
 
 /** Random per-run kids PIN unless SEED_KIDS_PIN is provided; never a fixed default. */
-const SEED_KIDS_PIN = process.env.SEED_KIDS_PIN ?? String(randomInt(100000, 1000000));
+// Compose passes an unset optional variable as an empty string, so treat blank as absent.
+const SEED_KIDS_PIN = process.env.SEED_KIDS_PIN?.trim() || String(randomInt(100000, 1000000));
 if (!/^\d{4,8}$/.test(SEED_KIDS_PIN)) throw new Error("[seed] SEED_KIDS_PIN must be 4 to 8 digits");
 
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://ssa:ssa@localhost:5432/ssa";
