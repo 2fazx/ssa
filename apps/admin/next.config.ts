@@ -3,8 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // See apps/web/next.config.ts — standalone tracing needs symlinks unavailable on stock Windows.
-  ...(process.platform === "win32" ? {} : { output: "standalone" as const }),
+  // See apps/web/next.config.ts — containers run `next start`, which rejects a standalone build.
   basePath: "/admin",
   transpilePackages: ["@ssa/ui", "@ssa/shared"],
   async headers() {

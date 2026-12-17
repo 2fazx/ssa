@@ -5,9 +5,8 @@ const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Windows without Developer Mode cannot create the symlinks Next's
-  // standalone tracer needs; Linux containers still ship the standalone build.
-  ...(process.platform === "win32" ? {} : { output: "standalone" as const }),
+  // `next start` is the runtime in every environment (local and container);
+  // Next refuses to start a `standalone` build with `next start`.
   transpilePackages: ["@ssa/ui", "@ssa/shared", "@ssa/providers"],
   experimental: {
     optimizePackageImports: ["@ssa/ui", "@ssa/shared"]
