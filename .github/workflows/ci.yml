@@ -64,7 +64,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ssa/seed exec prisma generate --schema ../../prisma/schema.prisma
+      - run: pnpm --filter @ssa/api exec prisma generate --schema ../../prisma/schema.prisma
       - run: docker compose up --build -d
       - name: Wait for SSA
         run: |
