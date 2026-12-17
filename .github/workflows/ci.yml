@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-24.04
     needs: verify
     env:
+      # Adds the demo overlay so seeded episodes resolve through the demo provider.
+      COMPOSE_FILE: docker-compose.yml:docker-compose.demo.yml
       POSTGRES_USER: ssa_ci
       POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD || 'ci-only-postgres-password' }}
       POSTGRES_DB: ssa

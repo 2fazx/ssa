@@ -1,0 +1,15 @@
+# Demo overlay: makes the seeded catalog playable with sample streams.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build -d
+#
+# The seed ships demo titles whose episodes point at the demo provider
+# (public sample streams). Production configuration refuses that provider on
+# purpose, so this overlay runs the API in `test` mode with the demo provider
+# enabled. Use it for local demos, review apps and the Playwright suite — not
+# for a public production deployment (use real owned media there instead).
+# Caddy TLS, Postgres, Redis, Meilisearch, MinIO, web and admin are unchanged.
+services:
+  api:
+    environment:
+      NODE_ENV: test
+      PROVIDER_DEMO_ENABLED: "true"

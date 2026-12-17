@@ -26,6 +26,15 @@ docker compose --profile tools run --rm seed
 # open https://localhost:3443  (admin: https://localhost:3443/admin)
 ```
 
+The seeded catalog plays through the demo provider (public sample streams), and production configuration refuses that provider on purpose. For a local demo with playable episodes, add the demo overlay — it runs the API in `test` mode with `PROVIDER_DEMO_ENABLED=true` and changes nothing else:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build -d
+docker compose -f docker-compose.yml -f docker-compose.demo.yml --profile tools run --rm seed
+```
+
+A real production deployment keeps `PROVIDER_DEMO_ENABLED=false` and serves episodes uploaded as owned media through the admin console (S3/MinIO + FFmpeg worker). CI's Playwright job runs the demo overlay.
+
 There are no default passwords or secrets: Compose refuses to start until required variables are set, and the API refuses to boot in production with placeholders or plain-HTTP origins. Full details, environment table and security behaviour are in [`docs/deploy.md`](docs/deploy.md) and [`SECURITY-AUDIT.md`](SECURITY-AUDIT.md).
 
 ### Web stack (local dev)
