@@ -33,7 +33,7 @@ const config = {
           {
             // Global baseline CSP. Next.js injects inline hydration scripts, so
             // script-src keeps 'unsafe-inline' until a nonce-based middleware
-            // is in place; the watch route below tightens it further.
+            // is in place; the watch route below repeats it for the ad-free guarantee.
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
@@ -54,19 +54,21 @@ const config = {
       },
       {
         // Ad-free guarantee on the watch route: no third-party scripts, frames or beacons.
+        // 'unsafe-inline' stays for Next's hydration bootstrap; third-party origins are still excluded.
         source: "/watch/:path*",
         headers: [
           {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self'",
+              "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
               "connect-src 'self' https:",
               "font-src 'self' data:",
               "frame-src 'self'",
+              "frame-ancestors 'self'",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'"

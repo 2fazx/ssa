@@ -88,7 +88,7 @@ jobs:
         if: failure()
         run: |
           docker compose ps -a
-          for path in / /browse /admin/login; do
+          for path in / /browse /admin/login "/watch/neon-skyline?ep=1" /api/healthz; do
             echo "=== GET $path"
             curl -sk -o /tmp/body -w "status=%{http_code} bytes=%{size_download}\n" "https://localhost:3443$path" || true
             head -c 600 /tmp/body; echo
