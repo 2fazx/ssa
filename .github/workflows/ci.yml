@@ -93,7 +93,13 @@ jobs:
             curl -sk -o /tmp/body -w "status=%{http_code} bytes=%{size_download}\n" "https://localhost:3443$path" || true
             head -c 600 /tmp/body; echo
           done
-          docker compose logs --no-color --tail=120 web admin caddy
+          curl -sk -o /tmp/watch.html -w "watch status=%{http_code} bytes=%{size_download}\n" "https://localhost:3443/watch/neon-skyline?ep=1" || true
+          echo "watch html: video=$(grep -c '<video' /tmp/watch.html || true) player=$(grep -c 'ssa-player' /tmp/watch.html || true) error=$(grep -c 'Application error' /tmp/watch.html || true)"
+          grep -o '<video[^>]*>' /tmp/watch.html | head -c 400 || true
+          echo "=== POST stream probe"
+          curl -sk -w "\nstatus=%{http_code}\n" "https://localhost:3443/api/episodes/1/stream?audio=SUB" | head -c 1500 || true
+          echo
+          docker compose logs --no-color --tail=120 web admin api caddy
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
