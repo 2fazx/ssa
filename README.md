@@ -2,6 +2,8 @@
 
 SSA is a complete streaming platform: a native Windows desktop app plus a pnpm + Turborepo web monorepo. No ads, no paywall, no trackers, no telemetry.
 
+**Download:** the latest Windows build is on the [Releases page](https://github.com/2fazx/ssa/releases/latest) (`SSA.exe` + `SHA256SUMS.txt`). Repository: <https://github.com/2fazx/ssa>.
+
 - **Windows desktop app** (`desktop/`, deliverable `dist/SSA.exe`) — Rust + Tauri 2 app: the Rust core owns the live AniList catalog, the Miruro-only resolver, the token-gated HLS relay, state storage, the PIN vault and a taste engine (insights, ranked "For you" shelf, search scoring); plain HTML/CSS/JS renders it. 25 themes, backdrop presets, avatar gallery, tabbed settings, kids profiles with salted+hashed PIN, offline state. No Docker, Node or server at runtime.
 - **Viewer web app** (`apps/web`) — Next.js 15 App Router, home hero + rows, browse, series detail, custom hls.js player, search, watchlist, schedule, news, watch party, profiles with PIN, account center, offline downloads, PWA.
 - **Admin console** (`apps/admin`) — Next.js 15 under `/admin`: dashboard, catalog CRUD, chapter editor, media queue + presigned S3 uploads, providers, users/roles, flags, audit log.
