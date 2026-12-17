@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Avatar 2">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#3a0f24"/></linearGradient>
+<clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="256" height="256" fill="url(#bg)"/>
+<circle cx="68" cy="54" r="56" fill="#ffffff" opacity="0.08"/>
+<path d="M28 256 Q34 190 96 172 L160 172 Q222 190 228 256 Z" fill="#f4f4f7"/>
+<rect x="108" y="146" width="40" height="40" rx="14" fill="#f2c6a0"/>
+<ellipse cx="128" cy="112" rx="58" ry="64" fill="#f7d2b0"/>
+<path d="M60 78 Q72 34 128 34 Q184 34 196 78 Q160 56 128 62 Q100 50 60 78 Z" fill="#6b4a2b"/><circle cx="128" cy="30" r="18" fill="#6b4a2b"/>
+<circle cx="102" cy="116" r="6" fill="#1a1410"/>
+<circle cx="158" cy="116" r="6" fill="#1a1410"/>
+<circle cx="104" cy="114" r="2" fill="#ffffff"/>
+<circle cx="160" cy="114" r="2" fill="#ffffff"/>
+<path d="M112 144 Q128 156 144 144" stroke="#7a3b2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="86" cy="134" r="8" fill="#ff4d8d" opacity="0.35"/>
+<circle cx="170" cy="134" r="8" fill="#ff4d8d" opacity="0.35"/>
+</g>
+</svg>

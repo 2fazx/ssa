@@ -1,0 +1,25 @@
+{
+    "name":  "@ssa/shared",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "exports":  {
+                    ".":  "./src/index.ts",
+                    "./client":  "./src/client.ts",
+                    "./progress":  "./src/progress.ts",
+                    "./search":  "./src/search.ts",
+                    "./sanitize":  "./src/sanitize.ts"
+                },
+    "dependencies":  {
+                         "zod":  "4.6.6"
+                     },
+    "devDependencies":  {
+                            "@ssa/config":  "workspace:*",
+                            "typescript":  "5.6.3"
+                        },
+    "scripts":  {
+                    "typecheck":  "tsc --noEmit",
+                    "lint":  "eslint src",
+                    "test":  "vitest run --passWithNoTests"
+                }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Avatar">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f4a"/><stop offset="1" stop-color="#5b1020"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.32" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><circle cx="128" cy="128" r="128"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="256" height="256" fill="url(#bg)"/>
+
+<circle cx="128" cy="110" r="120" fill="url(#glow)"/>
+<path d="M44 39 L45.96 44.04 L51 46 L45.96 47.96 L44 53 L42.04 47.96 L37 46 L42.04 44.04 Z" fill="#ffe7a8" fill-opacity="0.6"/><path d="M210 53 L212.52 59.48 L219 62 L212.52 64.52 L210 71 L207.48 64.52 L201 62 L207.48 59.48 Z" fill="#ffe7a8" fill-opacity="0.6"/><path d="M196 184 L197.68 188.32 L202 190 L197.68 191.68 L196 196 L194.32 191.68 L190 190 L194.32 188.32 Z" fill="#ffe7a8" fill-opacity="0.6"/><path d="M36 171 L37.4 174.6 L41 176 L37.4 177.4 L36 181 L34.6 177.4 L31 176 L34.6 174.6 Z" fill="#ffe7a8" fill-opacity="0.6"/><path d="M226 124 L227.12 126.88 L230 128 L227.12 129.12 L226 132 L224.88 129.12 L222 128 L224.88 126.88 Z" fill="#ffe7a8" fill-opacity="0.6"/><path d="M64 110 Q40 26 108 40 L122 86 Z" fill="#fff7ec"/><path d="M192 110 Q216 26 148 40 L134 86 Z" fill="#fff7ec"/><path d="M78 94 Q64 48 100 56 L110 82 Z" fill="#e6493f"/><path d="M178 94 Q192 48 156 56 L146 82 Z" fill="#e6493f"/><ellipse cx="128" cy="132" rx="68" ry="62" fill="#fff7ec"/><path d="M62 128 Q76 104 100 118" stroke="#e6493f" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M194 128 Q180 104 156 118" stroke="#e6493f" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="98" cy="134" rx="8" ry="11" fill="#e6493f"/><ellipse cx="158" cy="134" rx="8" ry="11" fill="#e6493f"/><path d="M122 158 L128 164 L134 158 Z" fill="#191622"/><path d="M104 176 Q128 190 152 176" stroke="#191622" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="128" cy="98" r="9" fill="#f47521"/><path d="M128 90 L136 102 L120 102 Z" fill="#fff7ec"/>
+</g>
+</svg>

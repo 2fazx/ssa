@@ -1,0 +1,114 @@
+/* SSA Desktop — light-scheme overrides + "always dark" media zones.
+   Themes flip the token set (css/themes.css); these rules re-point the
+   handful of surfaces that are literally painted on top of artwork or video
+   and must stay dark-space with light text regardless of the theme. */
+
+/* Dark-space islands: hero, series hero, player, profile gate. */
+html[data-scheme="light"] .hero,
+html[data-scheme="light"] .detail__hero,
+html[data-scheme="light"] .player-shell,
+html[data-scheme="light"] .gate {
+  color-scheme: dark;
+  color: #f5f5f7;
+  --tint: 255 255 255;
+  --text: #f5f5f7;
+  --text-strong: #ffffff;
+  --text-2: #d4d4d9;
+  --text-dim: #b6b6bd;
+  --text-faint: #8e8e96;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --gold: #ffd60a;
+  --success-text: #8df0a6;
+  --danger-text: #ff7b70;
+  --accent-fg: #1b1008;
+  --accent-bright: #ffc09a;
+  --panel: rgba(24, 24, 28, 0.55);
+  --panel-2: rgba(38, 38, 44, 0.62);
+  --field-bg: rgba(0, 0, 0, 0.34);
+  --field-bg-focus: rgba(0, 0, 0, 0.5);
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  --glass-border: 1px solid rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  --chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  --chip-hover-bg: rgba(255, 255, 255, 0.16);
+  --topbar-bg: rgba(20, 20, 24, 0.6);
+  --overlay: rgba(0, 0, 0, 0.72);
+}
+
+html[data-scheme="light"] .gate {
+  background:
+    radial-gradient(900px 520px at 50% -12%, rgba(255, 255, 255, 0.13), transparent 62%),
+    radial-gradient(700px 500px at 85% 110%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
+    linear-gradient(180deg, #0a0a0c, #131316 55%, #09090b);
+}
+
+/* Top bar chrome */
+html[data-scheme="light"] .brand { background: linear-gradient(180deg, #1d1d1f, #5a5a61); -webkit-background-clip: text; background-clip: text; }
+html[data-scheme="light"] .brand span { background: linear-gradient(180deg, var(--orange-hover), var(--orange)); -webkit-background-clip: text; background-clip: text; }
+html[data-scheme="light"] .nav { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.06); }
+html[data-scheme="light"] .nav a { color: #4a4a4f; }
+html[data-scheme="light"] .nav a:hover { color: #111113; background: rgba(0, 0, 0, 0.06); }
+html[data-scheme="light"] .nav a.active { color: #111113; background: linear-gradient(180deg, #ffffff, #f0f0f3); box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(0, 0, 0, 0.1); }
+html[data-scheme="light"] .topbar__inner { box-shadow: 0 10px 34px rgba(31, 41, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85); }
+html[data-scheme="light"] .search-trigger kbd { background: rgba(0, 0, 0, 0.05); }
+html[data-scheme="light"] .search-trigger:hover { background: #ffffff; color: #111113; }
+html[data-scheme="light"] .avatar-btn { background: linear-gradient(140deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.06)); }
+html[data-scheme="light"] .bell-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92); }
+html[data-scheme="light"] .menu { background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(246, 246, 249, 0.97)); border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06); }
+html[data-scheme="light"] .menu__item:hover, html[data-scheme="light"] .menu__profile:hover, html[data-scheme="light"] .menu__profile.is-active { background: rgba(0, 0, 0, 0.06); }
+html[data-scheme="light"] .menu__sep { background: rgba(0, 0, 0, 0.08); }
+
+/* Buttons / chips / badges */
+html[data-scheme="light"] .chip.is-active { color: var(--accent-fg); }
+html[data-scheme="light"] .chip:hover { border-color: rgba(0, 0, 0, 0.22); color: #111113; }
+html[data-scheme="light"] .chip--genre:hover { color: #c2410c; }
+html[data-scheme="light"] .badge--dub { color: #9a3d05; }
+html[data-scheme="light"] .tab.is-active { background: linear-gradient(180deg, #2c2c2e, #1d1d1f); color: #ffffff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }
+html[data-scheme="light"] .btn--secondary { background: linear-gradient(180deg, #ffffff, #f0f0f3); border-color: rgba(0, 0, 0, 0.1); color: #1d1d1f; box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(0, 0, 0, 0.08); }
+html[data-scheme="light"] .btn--secondary:hover { background: linear-gradient(180deg, #ffffff, #e9e9ee); }
+html[data-scheme="light"] .btn--glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62)); border-color: rgba(255, 255, 255, 0.8); color: #1d1d1f; box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0, 0, 0, 0.08); }
+html[data-scheme="light"] .btn--glass:hover { background: #ffffff; border-color: rgba(0, 0, 0, 0.12); }
+html[data-scheme="light"] .btn--ghost { color: #1d1d1f; border-color: rgba(0, 0, 0, 0.16); }
+html[data-scheme="light"] .btn--ghost:hover { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.3); }
+html[data-scheme="light"] .modal { background: linear-gradient(180deg, #ffffff, #f7f7fa); border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22), inset 0 1px 0 #ffffff; }
+html[data-scheme="light"] .modal__error { color: var(--error); }
+html[data-scheme="light"] .toast { background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 246, 249, 0.98)); border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16); }
+
+/* Search overlay */
+html[data-scheme="light"] .search-overlay { background: rgba(236, 238, 243, 0.74); }
+html[data-scheme="light"] .search-box__field input { background: rgba(255, 255, 255, 0.96); border-color: rgba(0, 0, 0, 0.1); color: #1d1d1f; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14); }
+html[data-scheme="light"] .search-box__field input:focus { border-color: rgba(0, 0, 0, 0.28); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16), 0 0 0 4px rgba(0, 0, 0, 0.05); }
+html[data-scheme="light"] .search-results { background: rgba(255, 255, 255, 0.95); border-color: rgba(0, 0, 0, 0.09); box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16); }
+html[data-scheme="light"] .search-hint { border-bottom-color: rgba(0, 0, 0, 0.06); }
+html[data-scheme="light"] .search-result { border-bottom-color: rgba(0, 0, 0, 0.05); }
+html[data-scheme="light"] .search-result:hover, html[data-scheme="light"] .search-result.is-focused { background: rgba(0, 0, 0, 0.05); }
+
+/* Footer */
+html[data-scheme="light"] .footer { background: rgba(255, 255, 255, 0.66); border-top-color: rgba(0, 0, 0, 0.07); }
+
+/* Series detail: poster shadow only; info lives on dark hero island. */
+html[data-scheme="light"] .detail__poster { box-shadow: 0 30px 64px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14); }
+
+/* News / account readable ink on light */
+html[data-scheme="light"] .news-detail__body { color: #3a3a3c; }
+html[data-scheme="light"] .news-detail__body strong { color: #111113; }
+html[data-scheme="light"] .account__storage code { background: rgba(0, 0, 0, 0.045); color: #3a3a3c; }
+html[data-scheme="light"] .my-list__poster, html[data-scheme="light"] .airing__poster, html[data-scheme="light"] .episode__thumb { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14); }
+html[data-scheme="light"] .profile-choice__avatar { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+html[data-scheme="light"] .profile-choice__name { color: #d9d9de; }
+
+/* Player chrome is always over video: handled by the .player-shell reset.
+   The settings popover sits inside .player-shell so it inherits the dark set. */
+html[data-scheme="light"] .watch__rail { background: var(--panel); }
+html[data-scheme="light"] .day { background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62)); }
+
+/* Light glass needs a touch more blur contrast behind frosted cards. */
+html[data-scheme="light"][data-glass="true"] .topbar__inner { box-shadow: 0 12px 34px rgba(31, 41, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+html[data-scheme="light"][data-glass="true"] .card__poster { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+
+/* Dark glass: a hairline inner shine on cards so frosted panels read as glass. */
+html[data-scheme="dark"][data-glass="true"] .card__poster { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+html[data-scheme="dark"][data-glass="true"] .card:hover .card__poster { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 10px 34px rgb(var(--accent-rgb) / 0.2); }

@@ -1,0 +1,537 @@
+// SSA data model — Postgres 16 via Prisma 6.
+// Regenerate the client with:
+//   pnpm --filter @ssa/api exec prisma generate --schema ../../prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum WatchStatus {
+  WATCHING
+  PLANNED
+  COMPLETED
+  ON_HOLD
+  DROPPED
+}
+
+enum AudioMode {
+  SUB
+  DUB
+}
+
+enum SeasonName {
+  WINTER
+  SPRING
+  SUMMER
+  FALL
+}
+
+enum AiringStatus {
+  AIRING
+  FINISHED
+  UPCOMING
+}
+
+enum ProviderKind {
+  DEMO
+  OWNED_MEDIA
+  EXTERNAL
+}
+
+enum StreamStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum ImportSource {
+  ANILIST
+  MAL
+}
+
+enum ImportStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  passwordHash      String
+  role              Role      @default(USER)
+  displayName       String
+  theme             String    @default("dark")
+  settings          Json      @default("{}")
+  termsAcceptedAt   DateTime?
+  termsVersion      String?
+  tokenVersion      Int       @default(0)
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  profiles          Profile[]
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  notifications     Notification[]
+  pushSubs          PushSubscription[]
+  ratings           Rating[]
+  comments          Comment[]
+  imports           ImportJob[]
+  reminders         Reminder[]
+  hostedParties     WatchParty[]         @relation("PartyHost")
+  auditLogs         AuditLog[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id              String    @id @default(cuid())
+  userId          String
+  name            String
+  avatar          String    @default("avatar-1")
+  isKids          Boolean   @default(false)
+  kidsPinHash     String?
+  pinFailedCount  Int       @default(0)
+  pinLockedUntil  DateTime?
+  maxAgeRating    Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  progress      WatchProgress[]
+  watchlist     WatchlistItem[]
+  ratings       Rating[]
+  comments      Comment[]
+  partyMembers  PartyMember[]
+  reminders     Reminder[]
+
+  @@index([userId])
+}
+
+model Session {
+  id                String    @id @default(cuid())
+  userId            String
+  refreshTokenHash  String    @unique
+  previousTokenHash String?   @unique
+  userAgent         String?
+  ip               String?
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Anime {
+  id            Int          @id @default(autoincrement())
+  slug          String       @unique
+  title         String
+  altTitlesJson Json         @default("[]")
+  synopsis      String
+  poster        String
+  banner        String
+  year          Int
+  season        SeasonName
+  status        AiringStatus @default(FINISHED)
+  ratingAvg     Float        @default(0)
+  ageRating     String       @default("PG-13")
+  episodeCount  Int          @default(0)
+  popularity    Int          @default(0)
+  audioModes    AudioMode[]  @default([SUB])
+  studioId      Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  studio         Studio?           @relation(fields: [studioId], references: [id], onDelete: SetNull)
+  seasons        Season[]
+  genres         AnimeGenre[]
+  episodes       Episode[]
+  progress       WatchProgress[]
+  watchlist      WatchlistItem[]
+  ratings        Rating[]
+  comments       Comment[]
+  schedule       ScheduleEntry[]
+  parties        WatchParty[]
+
+  @@index([status])
+  @@index([year])
+  @@index([ratingAvg])
+  @@index([popularity])
+  @@index([studioId])
+}
+
+model Season {
+  id        Int    @id @default(autoincrement())
+  animeId   Int
+  number    Int
+  title     String
+  synopsis  String?
+  createdAt DateTime @default(now())
+
+  anime    Anime     @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  episodes Episode[]
+
+  @@unique([animeId, number])
+  @@index([animeId])
+}
+
+model Episode {
+  id           Int      @id @default(autoincrement())
+  animeId      Int
+  seasonId     Int
+  number       Int
+  title        String
+  synopsis     String   @default("")
+  durationSec  Int      @default(1440)
+  thumb        String?
+  airDate      DateTime?
+  chaptersJson Json     @default("[]")
+  arc          String?
+  isFiller     Boolean  @default(false)
+  audioMode    AudioMode @default(SUB)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  anime     Anime            @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  season    Season           @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  variants  StreamVariant[]
+  subtitles Subtitle[]
+  chapters  Chapter[]
+  progress  WatchProgress[]
+
+  @@unique([seasonId, number])
+  @@index([animeId, airDate])
+  @@index([animeId, number])
+  @@index([arc])
+}
+
+model StreamVariant {
+  id         Int          @id @default(autoincrement())
+  episodeId  Int
+  quality    String
+  bandwidth  Int
+  hlsPath    String
+  providerId String
+  audioMode  AudioMode    @default(SUB)
+  status     StreamStatus @default(READY)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  episode  Episode        @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  provider ProviderSource @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@index([episodeId, status])
+  @@index([providerId])
+}
+
+model Subtitle {
+  id        Int     @id @default(autoincrement())
+  episodeId Int
+  label     String
+  lang      String
+  src       String
+  isDefault Boolean @default(false)
+  kind      String  @default("subtitles")
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@index([episodeId])
+}
+
+model Chapter {
+  id        Int    @id @default(autoincrement())
+  episodeId Int
+  kind      String
+  title     String
+  startSec  Int
+  endSec    Int?
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@index([episodeId, startSec])
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  anime AnimeGenre[]
+}
+
+model Studio {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  anime Anime[]
+}
+
+model AnimeGenre {
+  animeId Int
+  genreId Int
+
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([animeId, genreId])
+  @@index([genreId])
+}
+
+model WatchProgress {
+  id          String   @id @default(cuid())
+  profileId   String
+  episodeId   Int
+  animeId     Int
+  positionSec Int      @default(0)
+  durationSec Int      @default(0)
+  completed   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  anime   Anime   @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, episodeId])
+  @@index([profileId, updatedAt])
+  @@index([profileId, completed])
+  @@index([animeId])
+}
+
+model WatchlistItem {
+  id        String      @id @default(cuid())
+  profileId String
+  animeId   Int
+  status    WatchStatus @default(WATCHING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  anime   Anime   @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, animeId])
+  @@index([profileId, status])
+  @@index([animeId])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  profileId String
+  userId    String
+  animeId   Int
+  score     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime   Anime   @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, animeId])
+  @@index([animeId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  animeId   Int
+  profileId String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  anime   Anime   @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([animeId, createdAt])
+  @@index([profileId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Reminder {
+  id              String    @id @default(cuid())
+  userId          String
+  profileId       String
+  scheduleEntryId Int
+  createdAt       DateTime  @default(now())
+  sentAt          DateTime?
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile       Profile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  scheduleEntry ScheduleEntry @relation(fields: [scheduleEntryId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, scheduleEntryId])
+  @@index([sentAt])
+}
+
+model ScheduleEntry {
+  id           Int      @id @default(autoincrement())
+  animeId      Int
+  episodeNumber Int
+  title        String
+  airAt        DateTime
+  createdAt    DateTime @default(now())
+
+  anime     Anime      @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@unique([animeId, episodeNumber])
+  @@index([airAt])
+}
+
+model ProviderSource {
+  id            String       @id
+  label         String
+  kind          ProviderKind
+  enabled       Boolean      @default(true)
+  external      Boolean      @default(false)
+  config        Json         @default("{}")
+  healthy       Boolean      @default(true)
+  lastCheckedAt DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  variants StreamVariant[]
+}
+
+model WatchParty {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  hostUserId  String
+  animeId     Int
+  episodeId   Int?
+  isPlaying   Boolean  @default(false)
+  positionSec Float    @default(0)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  host     User          @relation("PartyHost", fields: [hostUserId], references: [id], onDelete: Cascade)
+  anime    Anime         @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  members  PartyMember[]
+  messages PartyMessage[]
+
+  @@index([animeId])
+}
+
+model PartyMember {
+  id         String   @id @default(cuid())
+  partyId    String
+  profileId  String
+  role       String   @default("guest")
+  displayName String
+  joinedAt   DateTime @default(now())
+
+  party   WatchParty @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  profile Profile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([partyId, profileId])
+}
+
+model PartyMessage {
+  id          String   @id @default(cuid())
+  partyId     String
+  profileId   String?
+  displayName String
+  body        String
+  kind        String   @default("chat")
+  createdAt   DateTime @default(now())
+
+  party WatchParty @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@index([partyId, createdAt])
+}
+
+model ImportJob {
+  id         String       @id @default(cuid())
+  userId     String
+  source     ImportSource
+  status     ImportStatus @default(QUEUED)
+  payload    Json         @default("{}")
+  result     Json         @default("{}")
+  error      String?
+  createdAt  DateTime     @default(now())
+  finishedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model FeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(false)
+  description String   @default("")
+  updatedAt   DateTime @updatedAt
+}

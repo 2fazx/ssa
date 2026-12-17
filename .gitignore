@@ -1,0 +1,27 @@
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+out/
+dist/*
+!dist/SSA.exe
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+.DS_Store
+Thumbs.db
+# Legacy Docker launcher (superseded by desktop/ → dist/SSA.exe)
+launcher/
+# Prisma client is generated at install/build time
+apps/api/prisma/generated/
+# Desktop Rust build output (Cargo owns desktop/src-tauri/target/)
+desktop/src-tauri/target/

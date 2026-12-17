@@ -1,0 +1,6 @@
+{
+  "name": "@ssa/config",
+  "version": "1.0.0",
+  "private": true,
+  "files": ["tsconfig.base.json", "tsconfig.nextjs.json", "eslint.config.mjs"]
+}

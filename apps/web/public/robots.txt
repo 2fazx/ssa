@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /offline
+Disallow: /watch-party
+
+Sitemap: http://localhost:3000/sitemap.xml

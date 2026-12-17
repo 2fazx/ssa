@@ -1,0 +1,55 @@
+{
+  "name": "ssa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SSA — free, ad-free anime streaming. Own name, own art, Crunchyroll-grade flow.",
+  "packageManager": "pnpm@9.15.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "seed": "pnpm --filter @ssa/seed seed",
+    "art": "node seed/scripts/generate-art.mjs",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "seed:docker": "docker compose --profile tools run --rm seed",
+    "format": "prettier --write .",
+    "build:exe": "node desktop/scripts/build-exe.mjs",
+    "themes": "node desktop/scripts/build-themes.mjs",
+    "desktop:data": "node --experimental-strip-types desktop/scripts/export-data.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "@playwright/test": "1.55.1",
+    "@prisma/client": "6.2.1",
+    "eslint": "9.17.0",
+    "prettier": "3.4.2",
+    "prisma": "6.2.1",
+    "turbo": "2.11.16",
+    "typescript": "5.6.3",
+    "typescript-eslint": "8.18.2",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "fast-xml-parser": "5.12.1",
+      "postcss": "8.5.23",
+      "uuid": "11.1.1",
+      "ws": "8.23.3",
+      "next": "15.5.31",
+      "fastify": "5.12.10",
+      "vite": "6.4.6",
+      "vitest>vite": "6.4.6",
+      "esbuild": "0.25.12",
+      "@eslint/plugin-kit": "0.3.4",
+      "minimatch": "11.0.13"
+    }
+  }
+}

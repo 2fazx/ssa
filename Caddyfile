@@ -1,0 +1,36 @@
+{
+	admin off
+}
+
+# Plain HTTP only ever redirects to HTTPS.
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+# Public HTTPS entry point. Defaults to https://localhost (Caddy internal CA)
+# for local compose; set SSA_SITE_ADDRESS=https://your.domain for production
+# and Caddy obtains a public certificate automatically.
+{$SSA_SITE_ADDRESS:https://localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	handle /admin* {
+		reverse_proxy admin:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

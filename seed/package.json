@@ -1,0 +1,25 @@
+{
+  "name": "@ssa/seed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "tsx src/index.ts",
+    "art": "node scripts/generate-art.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.2.1",
+    "@ssa/providers": "workspace:*",
+    "@ssa/shared": "workspace:*",
+    "argon2": "0.45.3",
+    "meilisearch": "0.46.0"
+  },
+  "devDependencies": {
+    "@ssa/config": "workspace:*",
+    "@types/node": "22.10.2",
+    "prisma": "6.2.1",
+    "tsx": "4.19.2",
+    "typescript": "5.6.3"
+  }
+}

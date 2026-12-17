@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Secret scan (working tree + history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (high and critical)
+        run: pnpm audit --audit-level high
+      - run: pnpm --filter @ssa/api exec prisma generate --schema ../../prisma/schema.prisma
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: verify
+    env:
+      POSTGRES_USER: ssa_ci
+      POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD || 'ci-only-postgres-password' }}
+      POSTGRES_DB: ssa
+      MEILI_MASTER_KEY: ${{ secrets.CI_MEILI_KEY || 'ci-only-meili-master-key-0123456789' }}
+      S3_ACCESS_KEY: ssa-ci-minio
+      S3_SECRET_KEY: ${{ secrets.CI_S3_SECRET || 'ci-only-minio-secret-0123456789' }}
+      S3_PUBLIC_URL: https://localhost:3443/ssa-media
+      JWT_SECRET: ${{ secrets.CI_JWT_SECRET || 'ci-only-jwt-secret-0123456789abcdef0123456789abcdef' }}
+      APP_ORIGIN: https://localhost:3443
+      SSA_SITE_ADDRESS: https://localhost
+      OAUTH_REDIRECT_BASE: https://localhost:3443/api/auth/oauth
+      SEED_ADMIN_EMAIL: admin@ci.invalid
+      SEED_ADMIN_PASSWORD: ${{ secrets.CI_ADMIN_PASSWORD || 'ci-only-admin-password-01' }}
+      SEED_DEMO_EMAIL: demo@ci.invalid
+      SEED_DEMO_PASSWORD: ${{ secrets.CI_DEMO_PASSWORD || 'ci-only-demo-password-01' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ssa/seed exec prisma generate --schema ../../prisma/schema.prisma
+      - run: docker compose up --build -d
+      - name: Wait for SSA
+        run: |
+          for i in $(seq 1 60); do
+            curl -fkS https://localhost:3443/api/healthz && exit 0
+            sleep 3
+          done
+          docker compose logs --tail=200
+          exit 1
+      - run: docker compose --profile tools run --rm seed
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+        env:
+          E2E_BASE_URL: https://localhost:3443
+          E2E_ADMIN_EMAIL: admin@ci.invalid
+          E2E_ADMIN_PASSWORD: ${{ secrets.CI_ADMIN_PASSWORD || 'ci-only-admin-password-01' }}
+          E2E_DEMO_EMAIL: demo@ci.invalid
+          E2E_DEMO_PASSWORD: ${{ secrets.CI_DEMO_PASSWORD || 'ci-only-demo-password-01' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/

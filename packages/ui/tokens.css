@@ -1,0 +1,95 @@
+/* SSA design tokens — the single source of truth for both apps. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ssa-orange: #f47521;
+  --ssa-orange-hover: #ff8a3d;
+  --ssa-orange-press: #d9621a;
+  --ssa-orange-soft: rgba(244, 117, 33, 0.14);
+  --ssa-bg: #141519;
+  --ssa-surface: #23252b;
+  --ssa-elevated: #2e3138;
+  --ssa-border: #3a3d44;
+  --ssa-text: #ffffff;
+  --ssa-text-dim: #a0a0a0;
+  --ssa-gold: #ffd54f;
+  --ssa-success: #3ddc97;
+  --ssa-error: #ff4d6d;
+  --ssa-overlay: rgba(0, 0, 0, 0.72);
+  --ssa-header-bg: rgba(20, 21, 25, 0.85);
+  --ssa-shadow-card: 0 14px 30px rgba(0, 0, 0, 0.5);
+  --ssa-focus: #f47521;
+
+  --ssa-font: "Lato", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ssa-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  --ssa-fs-12: 12px;
+  --ssa-fs-14: 14px;
+  --ssa-fs-16: 16px;
+  --ssa-fs-20: 20px;
+  --ssa-fs-24: 24px;
+  --ssa-fs-32: 32px;
+  --ssa-fs-hero: clamp(40px, 5vw, 56px);
+  --ssa-lh-body: 1.5;
+  --ssa-lh-heading: 1.2;
+
+  --ssa-space-1: 4px;
+  --ssa-space-2: 8px;
+  --ssa-space-3: 12px;
+  --ssa-space-4: 16px;
+  --ssa-space-5: 20px;
+  --ssa-space-6: 24px;
+  --ssa-space-8: 32px;
+  --ssa-space-10: 40px;
+  --ssa-space-12: 48px;
+  --ssa-space-16: 64px;
+
+  --ssa-max-width: 1440px;
+  --ssa-gutter: 24px;
+  --ssa-gutter-mobile: 16px;
+  --ssa-header-h: 64px;
+  --ssa-header-h-mobile: 56px;
+  --ssa-radius: 4px;
+  --ssa-radius-lg: 8px;
+  --ssa-radius-pill: 999px;
+
+  --ssa-motion-hover: 150ms ease-out;
+  --ssa-motion-carousel: 300ms ease-out;
+  --ssa-motion-hero: 600ms ease;
+  --ssa-motion-page: 200ms ease;
+
+  --ssa-z-header: 100;
+  --ssa-z-overlay: 200;
+  --ssa-z-modal: 300;
+  --ssa-z-toast: 400;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ssa-bg: #f3f4f7;
+  --ssa-surface: #ffffff;
+  --ssa-elevated: #e9ebf0;
+  --ssa-border: #cfd3db;
+  --ssa-text: #141519;
+  --ssa-text-dim: #555b66;
+  --ssa-header-bg: rgba(255, 255, 255, 0.9);
+  --ssa-overlay: rgba(20, 21, 25, 0.55);
+  --ssa-shadow-card: 0 14px 30px rgba(20, 21, 25, 0.18);
+  --ssa-orange-soft: rgba(244, 117, 33, 0.12);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --ssa-gutter: var(--ssa-gutter-mobile);
+    --ssa-header-h: var(--ssa-header-h-mobile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ssa-motion-hover: 0ms linear;
+    --ssa-motion-carousel: 0ms linear;
+    --ssa-motion-hero: 0ms linear;
+    --ssa-motion-page: 0ms linear;
+  }
+}

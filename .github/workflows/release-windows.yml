@@ -1,0 +1,103 @@
+name: Windows EXE
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version label used for the workflow artifacts (default 1.0.0)"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } elseif ("${{ inputs.version }}") {
+            $v = "${{ inputs.version }}"
+          } else {
+            $v = "1.0.0"
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Building SSA Desktop $v"
+
+      - name: Install Rust (stable MSVC)
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Build SSA.exe (Tauri 2 release)
+        shell: pwsh
+        run: |
+          node desktop/scripts/build-exe.mjs
+          if (-not (Test-Path "dist\SSA.exe")) { throw "dist\SSA.exe was not produced" }
+          $exe = Get-Item "dist\SSA.exe"
+          if ($exe.Length -lt 3MB -or $exe.Length -gt 40MB) { throw "SSA.exe size is unexpected: $($exe.Length) bytes" }
+          Write-Host "Built dist/SSA.exe ($($exe.Length) bytes)"
+
+      - name: Smoke test the built binary starts
+        shell: pwsh
+        run: |
+          # First launch on a clean runner: the window must stay up for a few
+          # seconds without crashing. WebView2 is preinstalled on windows-latest.
+          $p = Start-Process -PassThru -FilePath (Resolve-Path "dist\SSA.exe")
+          Start-Sleep -Seconds 6
+          if ($p.HasExited) { throw "SSA.exe exited early with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Write-Host "SSA.exe launched and stayed alive"
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Set-Location dist
+          $h = (Get-FileHash -Algorithm SHA256 "SSA.exe").Hash.ToLower()
+          "$h  SSA.exe" | Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SSA-Windows-${{ steps.ver.outputs.version }}
+          path: |
+            dist/SSA.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SSA ${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ## SSA ${{ steps.ver.outputs.version }} — Windows desktop
+
+            **Free anime. Zero ads. No paywall.**
+
+            ### Download & run
+            1. Download `SSA.exe` below and double-click it. It is standalone — no installer, no Docker, no Node.js or server required.
+            2. Needs the Microsoft Edge WebView2 Runtime, which ships with Windows 11 and current Windows 10 updates.
+            3. Streams resolve live through the built-in relay. If an episode has no playable copy yet, the player says so and offers Retry instead of a dead stream.
+
+            The web stack (Fastify API, Next.js viewer + admin, worker) lives in the same repository and deploys with Docker Compose — see `docs/deploy.md` and `.env.example`.
+
+            Verify the download against `SHA256SUMS.txt`.
+          files: |
+            dist/SSA.exe
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
