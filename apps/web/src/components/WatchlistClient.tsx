@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, EmptyState, Skeleton, useToast } from "@ssa/ui";
 import type { WatchStatus, WatchlistItemDTO } from "@ssa/shared";
@@ -28,6 +29,7 @@ const WATCH_STATUS_LABELS: Record<WatchStatus, string> = {
 };
 
 export function WatchlistClient() {
+  const router = useRouter();
   const toast = useToast();
   const { user, profile, loading } = useSession();
   const [items, setItems] = useState<WatchlistItemDTO[] | null>(null);
@@ -53,6 +55,11 @@ export function WatchlistClient() {
   useEffect(() => {
     load();
   }, [load, profile?.id]);
+
+  // Watchlist is a protected page: send anonymous visitors to sign in and back.
+  useEffect(() => {
+    if (!loading && !user) router.replace("/login?next=/watchlist");
+  }, [loading, user, router]);
 
   const filtered = useMemo(() => (items ?? []).filter((item) => filter === "ALL" || item.status === filter), [items, filter]);
 
@@ -102,16 +109,29 @@ export function WatchlistClient() {
     );
   }
 
-  if (!user || !profile) {
+  if (!user) {
+    return (
+      <div className="ssa-container ssa-page" aria-busy="true">
+        <Skeleton className="ssa-skeleton--title" />
+        <div className="ssa-stack" style={{ marginTop: 24 }}>
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} style={{ height: 154 }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
     return (
       <div className="ssa-container ssa-page">
         <EmptyState
           icon={<BookmarkIcon size={40} />}
-          title="Your watchlist lives here"
-          body="Sign in to track what you're watching, what you plan to watch, and what you've finished."
+          title="Pick a profile to see your watchlist"
+          body="Watchlists belong to a profile. Choose or create a profile from the account menu, then come back."
           action={
-            <Link href="/login?next=/watchlist" className="ssa-btn ssa-btn--primary ssa-btn--lg">
-              Sign in
+            <Link href="/account" className="ssa-btn ssa-btn--primary ssa-btn--lg">
+              Account settings
             </Link>
           }
         />

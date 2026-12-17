@@ -43,7 +43,7 @@ export default function AuditPage() {
     <div className="adm-col" style={{ gap: 18 }}>
       <section className="adm-panel">
         <div className="adm-panel__head">
-          <h2>Audit log</h2>
+          <h2>Recorded activity</h2>
           <small>Every catalog, provider, flag and role change made from this console.</small>
           <span className="adm-panel__spacer" />
           <input className="adm-input" style={{ width: 220 }} placeholder="Filter action, entity, operator…" value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter audit log" />
