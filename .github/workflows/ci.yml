@@ -84,8 +84,20 @@ jobs:
           E2E_ADMIN_PASSWORD: ${{ secrets.CI_ADMIN_PASSWORD || 'ci-only-admin-password-01' }}
           E2E_DEMO_EMAIL: demo@ci.invalid
           E2E_DEMO_PASSWORD: ${{ secrets.CI_DEMO_PASSWORD || 'ci-only-demo-password-01' }}
+      - name: Container diagnostics
+        if: failure()
+        run: |
+          docker compose ps -a
+          for path in / /browse /admin/login; do
+            echo "=== GET $path"
+            curl -sk -o /tmp/body -w "status=%{http_code} bytes=%{size_download}\n" "https://localhost:3443$path" || true
+            head -c 600 /tmp/body; echo
+          done
+          docker compose logs --no-color --tail=120 web admin caddy
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
