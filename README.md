@@ -79,3 +79,9 @@ ssa/
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm e2e   # stack running + seeded; set E2E_* or SEED_* credentials
 ```
+
+CI (`.github/workflows/ci.yml`) runs two jobs on every push to `main`:
+- **verify** — gitleaks (working tree + history), frozen install, `pnpm audit --audit-level high`, Prisma generate, lint, typecheck, test, build.
+- **e2e** — builds the compose stack with `docker-compose.demo.yml` (real Caddy TLS, Postgres, Redis, Meilisearch, MinIO, API, worker, web, admin), seeds it, installs Playwright Chromium and runs the 19-test suite against `https://localhost:3443`.
+
+`.github/workflows/release-windows.yml` builds `dist/SSA.exe` on `windows-latest` with the Rust MSVC toolchain, smoke-tests it, uploads the artifact, and publishes a GitHub Release with `SSA.exe` + `SHA256SUMS.txt` when a `v*` tag is pushed.

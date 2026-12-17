@@ -44,6 +44,15 @@ docker compose --profile tools run --rm seed
 
 The first seed requires `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` (passwords ≥ 12 chars, previously published defaults rejected) and optionally `SEED_KIDS_PIN` (a random 6-digit PIN is generated when empty and printed once).
 
+The seeded catalog's episodes point at the demo provider (public sample streams), which production refuses (`PROVIDER_DEMO_ENABLED=false` in `docker-compose.yml`), so a plain production stack will answer `409 no_source` for those episodes until real media is uploaded as owned media. For a local demo or review stack with playable seeded episodes, add the demo overlay:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build -d
+docker compose -f docker-compose.yml -f docker-compose.demo.yml --profile tools run --rm seed
+```
+
+The overlay only sets `NODE_ENV=test` and `PROVIDER_DEMO_ENABLED=true` on the API. Do not use it for a public deployment. CI's e2e job runs it.
+
 ### Services and exposure
 
 | Service | Internal | Public |
