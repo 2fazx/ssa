@@ -11,6 +11,6 @@ WORKDIR /app
 COPY . .
 
 RUN pnpm install --no-frozen-lockfile
-RUN pnpm --filter @ssa/seed exec prisma generate --schema ../../prisma/schema.prisma
+RUN pnpm --filter @ssa/seed exec prisma generate --schema ../prisma/schema.prisma
 
 CMD ["pnpm", "--filter", "@ssa/seed", "seed"]
