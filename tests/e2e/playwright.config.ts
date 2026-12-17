@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never", outputFolder: "playwright-report" }]] : [["list"]],
   use: {
     baseURL,
+    // The compose stack terminates TLS with Caddy's local internal CA.
+    ignoreHTTPSErrors: true,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
